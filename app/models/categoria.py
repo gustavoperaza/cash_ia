@@ -1,7 +1,7 @@
 """
 Modelo de Categoría
 """
-from sqlalchemy import Column, Integer, String, Boolean, Text, ForeignKey, Index
+from sqlalchemy import Column, Integer, String, Boolean, Text, ForeignKey, Index , UUID
 from pgvector.sqlalchemy import Vector
 from sqlalchemy.orm import relationship
 
@@ -18,7 +18,7 @@ class Categoria(BaseModel):
     # Campos principales
     #id = Column(Integer, primary_key=True, index=True)
     usuario_id = Column(
-        Integer,
+        UUID(as_uuid=True),
         ForeignKey("usuarios.id", ondelete="CASCADE"),
         nullable=True  # NULL para categorías predeterminadas 
     )

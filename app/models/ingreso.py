@@ -1,10 +1,10 @@
 """
 Modelo de Ingreso
 """
-from sqlalchemy import Column, Integer, String, Numeric, Date, Text, ForeignKey, Index
-from sqlalchemy.dialects.postgresql import UUID, JSONB, VECTOR
+from sqlalchemy import Column, Integer, String, Numeric, Date, Text, ForeignKey, Index, UUID
+from pgvector.sqlalchemy import Vector 
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
-import uuid
 
 from app.models.base import BaseModel
 
@@ -15,23 +15,21 @@ class Ingreso(BaseModel):
     """
     __tablename__ = "ingresos"
     
-    # Campos principales
-    id = Column(Integer, primary_key=True, index=True)
-    uuid = Column(UUID(as_uuid=True), default=uuid.uuid4, unique=True, nullable=False)
-    
     # Relaciones
     usuario_id = Column(
-        Integer,
+        UUID(as_uuid=True),
         ForeignKey("usuarios.id", ondelete="CASCADE"),
         nullable=False,
         index=True
     )
     categoria_id = Column(
-        Integer,
+        UUID(as_uuid=True),
         ForeignKey("categorias.id", ondelete="RESTRICT"),
         nullable=False,
         index=True
     )
+    
+    
     
     # Información del ingreso
     titulo = Column(String(255), nullable=False)
@@ -40,28 +38,22 @@ class Ingreso(BaseModel):
     fecha = Column(Date, nullable=False, index=True)
     
     # Método de pago
-    metodo_pago = Column(
-        String(20),
-        nullable=False
-    )  # 'efectivo', 'transferencia', 'tc', 'td'
+    metodo_pago = Column(String(20), nullable=False)  # 'efectivo', 'transferencia', 'tc', 'td'
     
     # Tipo de ingreso
-    tipo_ingreso = Column(
-        String(20),
-        nullable=False
-    )  # 'nomina' o 'otro'
+    tipo_ingreso = Column(String(20), nullable=False)  # 'nomina' o 'otro'
     
     subcategoria = Column(String(100))  # negocio, ecommerce, freelance, etc.
     
     # Metadata para IA
     metadata_ia = Column(JSONB, default={})
-    embedding = Column(VECTOR(1536))
+    embedding = Column(Vector(1536))  # compatible con pgvector
     
-    # ========== Relaciones ==========
+    # Relaciones ORM
     usuario = relationship("Usuario", backref="ingresos")
     categoria = relationship("Categoria", backref="ingresos")
     
-    # ========== Índices ==========
+    # Índices
     __table_args__ = (
         Index('idx_ingresos_usuario_fecha', 'usuario_id', 'fecha'),
         Index('idx_ingresos_categoria', 'categoria_id'),
