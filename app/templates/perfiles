@@ -1,0 +1,376 @@
+import React, { useState } from 'react';
+import { Home, TrendingUp, TrendingDown, History, Heart, FileText, Users, Menu, X, User, Mail, Phone, Lock, Camera, Save, Edit2, Shield } from 'lucide-react';
+
+const AdministradorPerfiles = () => {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [activeMenu, setActiveMenu] = useState('Administrador de Perfiles');
+  const [editMode, setEditMode] = useState(false);
+  const [perfilData, setPerfilData] = useState({
+    nombre: 'Juan Pérez',
+    email: 'juan.perez@email.com',
+    telefono: '+52 999 123 4567',
+    direccion: 'Mérida, Yucatán, México',
+    tipoUsuario: 'Personal',
+    fechaRegistro: '15 de Enero, 2025'
+  });
+
+  const [passwordData, setPasswordData] = useState({
+    actual: '',
+    nueva: '',
+    confirmar: ''
+  });
+
+  const menuItems = [
+    { icon: Home, label: 'Inicio' },
+    { icon: TrendingUp, label: 'Registro de ingresos' },
+    { icon: TrendingDown, label: 'Registro de gastos' },
+    { icon: History, label: 'Historial de Transacciones' },
+    { icon: Heart, label: 'Salud financiera' },
+    { icon: FileText, label: 'Cuentas por pagar' },
+    { icon: Users, label: 'Administrador de Perfiles' },
+  ];
+
+  const handleSaveProfile = () => {
+    alert('Perfil actualizado exitosamente');
+    setEditMode(false);
+  };
+
+  const handleChangePassword = () => {
+    if (passwordData.nueva !== passwordData.confirmar) {
+      alert('Las contraseñas no coinciden');
+      return;
+    }
+    if (passwordData.nueva.length < 8) {
+      alert('La contraseña debe tener al menos 8 caracteres');
+      return;
+    }
+    alert('Contraseña actualizada exitosamente');
+    setPasswordData({ actual: '', nueva: '', confirmar: '' });
+  };
+
+  const handleInputChange = (e) => {
+    setPerfilData({
+      ...perfilData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handlePasswordChange = (e) => {
+    setPasswordData({
+      ...passwordData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  return (
+    <div className="flex h-screen bg-gray-50">
+      {/* Sidebar */}
+      <div className={`${sidebarOpen ? 'w-64' : 'w-0'} bg-gradient-to-b from-blue-900 to-blue-700 text-white transition-all duration-300 overflow-hidden`}>
+        <div className="p-6">
+          <div className="flex items-center justify-between mb-8">
+            <h1 className="text-2xl font-bold">CASH IA</h1>
+            <button onClick={() => setSidebarOpen(false)} className="lg:hidden">
+              <X size={24} />
+            </button>
+          </div>
+          
+          <nav className="space-y-2">
+            {menuItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.label}
+                  onClick={() => setActiveMenu(item.label)}
+                  className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${
+                    activeMenu === item.label
+                      ? 'bg-white text-blue-900 shadow-lg'
+                      : 'hover:bg-blue-800'
+                  }`}
+                >
+                  <Icon size={20} />
+                  <span className="text-sm font-medium">{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 overflow-auto">
+        {/* Header */}
+        <div className="bg-white shadow-sm border-b">
+          <div className="px-6 py-4 flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              {!sidebarOpen && (
+                <button onClick={() => setSidebarOpen(true)} className="text-gray-600">
+                  <Menu size={24} />
+                </button>
+              )}
+              <h2 className="text-2xl font-bold text-gray-800">Administrador de Perfiles</h2>
+            </div>
+            <div className="flex items-center space-x-4">
+              <span className="text-sm text-gray-600">Bienvenido, Usuario</span>
+              <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                U
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="p-6 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Columna izquierda - Foto de perfil */}
+            <div className="lg:col-span-1">
+              <div className="bg-white rounded-xl shadow-lg p-6 text-center">
+                <div className="relative inline-block mb-4">
+                  <div className="w-32 h-32 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white text-5xl font-bold">
+                    U
+                  </div>
+                  <button className="absolute bottom-0 right-0 bg-blue-600 text-white p-2 rounded-full hover:bg-blue-700 shadow-lg">
+                    <Camera size={20} />
+                  </button>
+                </div>
+                <h3 className="text-xl font-bold text-gray-800 mb-1">{perfilData.nombre}</h3>
+                <p className="text-sm text-gray-600 mb-4">{perfilData.email}</p>
+                <div className="bg-blue-50 rounded-lg p-3 mb-4">
+                  <p className="text-xs text-gray-600 mb-1">Tipo de Cuenta</p>
+                  <p className="font-bold text-blue-600">{perfilData.tipoUsuario}</p>
+                </div>
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <p className="text-xs text-gray-600 mb-1">Miembro desde</p>
+                  <p className="font-semibold text-gray-800">{perfilData.fechaRegistro}</p>
+                </div>
+              </div>
+
+              {/* Estadísticas rápidas */}
+              <div className="bg-white rounded-xl shadow-lg p-6 mt-6">
+                <h4 className="font-bold text-gray-800 mb-4">Estadísticas</h4>
+                <div className="space-y-3">
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-600">Transacciones</span>
+                    <span className="font-bold text-gray-800">324</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-600">Categorías</span>
+                    <span className="font-bold text-gray-800">12</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-600">Ahorro total</span>
+                    <span className="font-bold text-green-600">$24,500</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Columna derecha - Información del perfil */}
+            <div className="lg:col-span-2 space-y-6">
+              {/* Información personal */}
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-xl font-bold text-gray-800 flex items-center">
+                    <User className="mr-2" size={24} />
+                    Información Personal
+                  </h3>
+                  <button
+                    onClick={() => setEditMode(!editMode)}
+                    className="flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold"
+                  >
+                    <Edit2 size={18} />
+                    {editMode ? 'Cancelar' : 'Editar'}
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Nombre Completo
+                    </label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-3 text-gray-400" size={20} />
+                      <input
+                        type="text"
+                        name="nombre"
+                        value={perfilData.nombre}
+                        onChange={handleInputChange}
+                        disabled={!editMode}
+                        className={`w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg ${
+                          editMode ? 'focus:ring-2 focus:ring-blue-500' : 'bg-gray-50'
+                        }`}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Correo Electrónico
+                    </label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-3 text-gray-400" size={20} />
+                      <input
+                        type="email"
+                        name="email"
+                        value={perfilData.email}
+                        onChange={handleInputChange}
+                        disabled={!editMode}
+                        className={`w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg ${
+                          editMode ? 'focus:ring-2 focus:ring-blue-500' : 'bg-gray-50'
+                        }`}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Teléfono
+                    </label>
+                    <div className="relative">
+                      <Phone className="absolute left-3 top-3 text-gray-400" size={20} />
+                      <input
+                        type="tel"
+                        name="telefono"
+                        value={perfilData.telefono}
+                        onChange={handleInputChange}
+                        disabled={!editMode}
+                        className={`w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg ${
+                          editMode ? 'focus:ring-2 focus:ring-blue-500' : 'bg-gray-50'
+                        }`}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Dirección
+                    </label>
+                    <input
+                      type="text"
+                      name="direccion"
+                      value={perfilData.direccion}
+                      onChange={handleInputChange}
+                      disabled={!editMode}
+                      className={`w-full px-4 py-3 border border-gray-300 rounded-lg ${
+                        editMode ? 'focus:ring-2 focus:ring-blue-500' : 'bg-gray-50'
+                      }`}
+                    />
+                  </div>
+
+                  {editMode && (
+                    <button
+                      onClick={handleSaveProfile}
+                      className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 flex items-center justify-center gap-2"
+                    >
+                      <Save size={20} />
+                      Guardar Cambios
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Seguridad - Cambiar contraseña */}
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <h3 className="text-xl font-bold text-gray-800 flex items-center mb-6">
+                  <Shield className="mr-2" size={24} />
+                  Seguridad
+                </h3>
+
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Contraseña Actual
+                    </label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-3 text-gray-400" size={20} />
+                      <input
+                        type="password"
+                        name="actual"
+                        value={passwordData.actual}
+                        onChange={handlePasswordChange}
+                        placeholder="Ingresa tu contraseña actual"
+                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Nueva Contraseña
+                    </label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-3 text-gray-400" size={20} />
+                      <input
+                        type="password"
+                        name="nueva"
+                        value={passwordData.nueva}
+                        onChange={handlePasswordChange}
+                        placeholder="Mínimo 8 caracteres"
+                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Confirmar Nueva Contraseña
+                    </label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-3 text-gray-400" size={20} />
+                      <input
+                        type="password"
+                        name="confirmar"
+                        value={passwordData.confirmar}
+                        onChange={handlePasswordChange}
+                        placeholder="Confirma tu nueva contraseña"
+                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={handleChangePassword}
+                    className="w-full bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700"
+                  >
+                    Cambiar Contraseña
+                  </button>
+                </div>
+              </div>
+
+              {/* Preferencias de notificaciones */}
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <h3 className="text-xl font-bold text-gray-800 mb-6">Preferencias de Notificaciones</h3>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div>
+                      <p className="font-semibold text-gray-800">Notificaciones por Email</p>
+                      <p className="text-sm text-gray-600">Recibe actualizaciones en tu correo</p>
+                    </div>
+                    <input type="checkbox" defaultChecked className="w-5 h-5" />
+                  </div>
+
+                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div>
+                      <p className="font-semibold text-gray-800">Notificaciones por SMS</p>
+                      <p className="text-sm text-gray-600">Alertas de pagos próximos</p>
+                    </div>
+                    <input type="checkbox" defaultChecked className="w-5 h-5" />
+                  </div>
+
+                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div>
+                      <p className="font-semibold text-gray-800">Reportes Mensuales</p>
+                      <p className="text-sm text-gray-600">Resumen de actividad financiera</p>
+                    </div>
+                    <input type="checkbox" defaultChecked className="w-5 h-5" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AdministradorPerfiles;

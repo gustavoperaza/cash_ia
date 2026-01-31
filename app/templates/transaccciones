@@ -1,0 +1,266 @@
+import React, { useState } from 'react';
+import { Home, TrendingUp, TrendingDown, History, Heart, FileText, Users, Menu, X, Calendar, Filter, Search, Edit, Trash2 } from 'lucide-react';
+
+const HistorialTransacciones = () => {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [activeMenu, setActiveMenu] = useState('Historial de Transacciones');
+  const [filtro, setFiltro] = useState('mes');
+  const [busqueda, setBusqueda] = useState('');
+
+  const menuItems = [
+    { icon: Home, label: 'Inicio' },
+    { icon: TrendingUp, label: 'Registro de ingresos' },
+    { icon: TrendingDown, label: 'Registro de gastos' },
+    { icon: History, label: 'Historial de Transacciones' },
+    { icon: Heart, label: 'Salud financiera' },
+    { icon: FileText, label: 'Cuentas por pagar' },
+    { icon: Users, label: 'Administrador de Perfiles' },
+  ];
+
+  const transacciones = [
+    { id: 1, tipo: 'ingreso', categoria: 'Nómina', titulo: 'Salario Octubre 2025', fecha: '2025-10-01', importe: 15000, metodoPago: 'Transferencia' },
+    { id: 2, tipo: 'gasto', categoria: 'Alimentos', titulo: 'Supermercado', fecha: '2025-10-05', importe: 1200, metodoPago: 'TC', ubicacion: 'Walmart' },
+    { id: 3, tipo: 'gasto', categoria: 'Transporte', titulo: 'Gasolina', fecha: '2025-10-07', importe: 800, metodoPago: 'Efectivo', ubicacion: 'Pemex Centro' },
+    { id: 4, tipo: 'ingreso', categoria: 'Freelance', titulo: 'Proyecto Web Cliente A', fecha: '2025-10-10', importe: 5000, metodoPago: 'Transferencia' },
+    { id: 5, tipo: 'gasto', categoria: 'Entretenimiento', titulo: 'Netflix Suscripción', fecha: '2025-10-12', importe: 199, metodoPago: 'TC' },
+    { id: 6, tipo: 'gasto', categoria: 'Salud', titulo: 'Consulta médica', fecha: '2025-10-15', importe: 600, metodoPago: 'Efectivo', ubicacion: 'Dr. García' },
+    { id: 7, tipo: 'ingreso', categoria: 'Inversiones', titulo: 'Dividendos', fecha: '2025-10-18', importe: 2500, metodoPago: 'Transferencia' },
+    { id: 8, tipo: 'gasto', categoria: 'Educación', titulo: 'Curso Online', fecha: '2025-10-20', importe: 1500, metodoPago: 'TD' },
+    { id: 9, tipo: 'gasto', categoria: 'Hogar', titulo: 'Renta Octubre', fecha: '2025-10-22', importe: 4500, metodoPago: 'Transferencia' },
+    { id: 10, tipo: 'ingreso', categoria: 'E-commerce', titulo: 'Ventas tienda online', fecha: '2025-10-24', importe: 3200, metodoPago: 'Transferencia' },
+  ];
+
+  const filtrarTransacciones = () => {
+    let filtered = transacciones;
+    
+    const hoy = new Date();
+    if (filtro === 'dia') {
+      filtered = transacciones.filter(t => {
+        const fechaTrans = new Date(t.fecha);
+        return fechaTrans.toDateString() === hoy.toDateString();
+      });
+    } else if (filtro === 'semana') {
+      const inicioSemana = new Date(hoy);
+      inicioSemana.setDate(hoy.getDate() - 7);
+      filtered = transacciones.filter(t => new Date(t.fecha) >= inicioSemana);
+    }
+    
+    if (busqueda) {
+      filtered = filtered.filter(t => 
+        t.titulo.toLowerCase().includes(busqueda.toLowerCase()) ||
+        t.categoria.toLowerCase().includes(busqueda.toLowerCase())
+      );
+    }
+    
+    return filtered.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+  };
+
+  const transaccionesFiltradas = filtrarTransacciones();
+
+  const totalIngresos = transaccionesFiltradas
+    .filter(t => t.tipo === 'ingreso')
+    .reduce((sum, t) => sum + t.importe, 0);
+
+  const totalGastos = transaccionesFiltradas
+    .filter(t => t.tipo === 'gasto')
+    .reduce((sum, t) => sum + t.importe, 0);
+
+  return (
+    <div className="flex h-screen bg-gray-50">
+      {/* Sidebar */}
+      <div className={`${sidebarOpen ? 'w-64' : 'w-0'} bg-gradient-to-b from-blue-900 to-blue-700 text-white transition-all duration-300 overflow-hidden`}>
+        <div className="p-6">
+          <div className="flex items-center justify-between mb-8">
+            <h1 className="text-2xl font-bold">CASH IA</h1>
+            <button onClick={() => setSidebarOpen(false)} className="lg:hidden">
+              <X size={24} />
+            </button>
+          </div>
+          
+          <nav className="space-y-2">
+            {menuItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.label}
+                  onClick={() => setActiveMenu(item.label)}
+                  className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${
+                    activeMenu === item.label
+                      ? 'bg-white text-blue-900 shadow-lg'
+                      : 'hover:bg-blue-800'
+                  }`}
+                >
+                  <Icon size={20} />
+                  <span className="text-sm font-medium">{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 overflow-auto">
+        {/* Header */}
+        <div className="bg-white shadow-sm border-b">
+          <div className="px-6 py-4 flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              {!sidebarOpen && (
+                <button onClick={() => setSidebarOpen(true)} className="text-gray-600">
+                  <Menu size={24} />
+                </button>
+              )}
+              <h2 className="text-2xl font-bold text-gray-800">Historial de Transacciones</h2>
+            </div>
+            <div className="flex items-center space-x-4">
+              <span className="text-sm text-gray-600">Bienvenido, Usuario</span>
+              <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                U
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="p-6">
+          {/* Filtros y búsqueda */}
+          <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <div className="flex flex-col md:flex-row gap-4">
+              {/* Búsqueda */}
+              <div className="flex-1">
+                <div className="relative">
+                  <Search className="absolute left-3 top-3.5 text-gray-400" size={20} />
+                  <input
+                    type="text"
+                    value={busqueda}
+                    onChange={(e) => setBusqueda(e.target.value)}
+                    placeholder="Buscar transacción..."
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+              </div>
+
+              {/* Filtro por período */}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setFiltro('dia')}
+                  className={`px-4 py-3 rounded-lg font-semibold transition-all ${
+                    filtro === 'dia'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  Hoy
+                </button>
+                <button
+                  onClick={() => setFiltro('semana')}
+                  className={`px-4 py-3 rounded-lg font-semibold transition-all ${
+                    filtro === 'semana'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  Semana
+                </button>
+                <button
+                  onClick={() => setFiltro('mes')}
+                  className={`px-4 py-3 rounded-lg font-semibold transition-all ${
+                    filtro === 'mes'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  Mes
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Resumen */}
+          <div className="grid grid-cols-3 gap-6 mb-6">
+            <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg p-6 text-white">
+              <p className="text-sm opacity-90 mb-1">Total Ingresos</p>
+              <p className="text-3xl font-bold">${totalIngresos.toLocaleString()}</p>
+            </div>
+
+            <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-xl shadow-lg p-6 text-white">
+              <p className="text-sm opacity-90 mb-1">Total Gastos</p>
+              <p className="text-3xl font-bold">${totalGastos.toLocaleString()}</p>
+            </div>
+
+            <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg p-6 text-white">
+              <p className="text-sm opacity-90 mb-1">Balance</p>
+              <p className="text-3xl font-bold">${(totalIngresos - totalGastos).toLocaleString()}</p>
+            </div>
+          </div>
+
+          {/* Lista de transacciones */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center">
+              <History className="mr-2" size={24} />
+              Transacciones ({transaccionesFiltradas.length})
+            </h3>
+
+            <div className="space-y-3">
+              {transaccionesFiltradas.map((trans) => (
+                <div
+                  key={trans.id}
+                  className={`p-4 rounded-lg border-l-4 ${
+                    trans.tipo === 'ingreso'
+                      ? 'border-green-500 bg-green-50 hover:bg-green-100'
+                      : 'border-red-500 bg-red-50 hover:bg-red-100'
+                  } transition-all cursor-pointer`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        {trans.tipo === 'ingreso' ? (
+                          <TrendingUp className="text-green-600" size={20} />
+                        ) : (
+                          <TrendingDown className="text-red-600" size={20} />
+                        )}
+                        <h4 className="font-bold text-gray-800">{trans.titulo}</h4>
+                      </div>
+                      <div className="flex items-center gap-4 text-sm text-gray-600">
+                        <span className="bg-white px-3 py-1 rounded-full font-semibold">
+                          {trans.categoria}
+                        </span>
+                        <span className="flex items-center">
+                          <Calendar size={14} className="mr-1" />
+                          {new Date(trans.fecha).toLocaleDateString('es-MX', { 
+                            year: 'numeric', 
+                            month: 'short', 
+                            day: 'numeric' 
+                          })}
+                        </span>
+                        <span>{trans.metodoPago}</span>
+                        {trans.ubicacion && <span>📍 {trans.ubicacion}</span>}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <p className={`text-2xl font-bold ${
+                        trans.tipo === 'ingreso' ? 'text-green-600' : 'text-red-600'
+                      }`}>
+                        {trans.tipo === 'ingreso' ? '+' : '-'}${trans.importe.toLocaleString()}
+                      </p>
+                      <div className="flex gap-2">
+                        <button className="p-2 hover:bg-white rounded-lg transition-all">
+                          <Edit size={18} className="text-gray-600" />
+                        </button>
+                        <button className="p-2 hover:bg-white rounded-lg transition-all">
+                          <Trash2 size={18} className="text-red-600" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default HistorialTransacciones;

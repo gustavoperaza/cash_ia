@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  # PostgreSQL con pgvector
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: cashia_postgres
+    environment:
+      POSTGRES_DB: cashia
+      POSTGRES_USER: cashia_user
+      POSTGRES_PASSWORD: cashia_password_2025
+      POSTGRES_INITDB_ARGS: "-E UTF8"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cashia_user -d cashia"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cashia_network
+
+  # Redis para cache y colas
+  redis:
+    image: redis:7-alpine
+    container_name: cashia_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --requirepass cashia_redis_2025
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - cashia_network
+
+  # Qdrant Vector DB (Opcional para IA)
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: cashia_qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    environment:
+      QDRANT__SERVICE__GRPC_PORT: 6334
+    networks:
+      - cashia_network
+
+  # PgAdmin (Opcional - para administrar PostgreSQL)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: cashia_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@cashia.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_LISTEN_PORT: 80
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - cashia_network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  qdrant_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+
+networks:
+  cashia_network:
+    driver: bridge

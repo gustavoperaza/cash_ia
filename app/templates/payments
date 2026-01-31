@@ -1,0 +1,350 @@
+import React, { useState } from 'react';
+import { Home, TrendingUp, TrendingDown, History, Heart, FileText, Users, Menu, X, Plus, Calendar, CreditCard, Bell, AlertTriangle, Droplet, Zap, Phone, Wifi, Flame, Lightbulb } from 'lucide-react';
+
+const CuentasPorPagar = () => {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [activeMenu, setActiveMenu] = useState('Cuentas por pagar');
+  const [showNewAccount, setShowNewAccount] = useState(false);
+  const [nuevaCuenta, setNuevaCuenta] = useState({
+    nombre: '',
+    categoria: '',
+    monto: '',
+    fechaCorte: '',
+    notificacion: true
+  });
+
+  const menuItems = [
+    { icon: Home, label: 'Inicio' },
+    { icon: TrendingUp, label: 'Registro de ingresos' },
+    { icon: TrendingDown, label: 'Registro de gastos' },
+    { icon: History, label: 'Historial de Transacciones' },
+    { icon: Heart, label: 'Salud financiera' },
+    { icon: FileText, label: 'Cuentas por pagar' },
+    { icon: Users, label: 'Administrador de Perfiles' },
+  ];
+
+  const categoriasServicios = [
+    { name: 'Agua', icon: Droplet, color: 'text-blue-600' },
+    { name: 'Luz', icon: Zap, color: 'text-yellow-600' },
+    { name: 'Teléfono', icon: Phone, color: 'text-purple-600' },
+    { name: 'Internet', icon: Wifi, color: 'text-green-600' },
+    { name: 'Gas Doméstico', icon: Flame, color: 'text-red-600' },
+    { name: 'Otro', icon: Lightbulb, color: 'text-gray-600' }
+  ];
+
+  const cuentasPorPagar = [
+    { id: 1, nombre: 'Tarjeta Banamex', tipo: 'tc', monto: 3500, fechaCorte: '2025-10-28', pagado: false, dias: 2 },
+    { id: 2, nombre: 'Tarjeta HSBC', tipo: 'tc', monto: 2200, fechaCorte: '2025-10-30', pagado: false, dias: 4 },
+    { id: 3, nombre: 'Agua', tipo: 'servicio', monto: 450, fechaCorte: '2025-11-05', pagado: false, dias: 10 },
+    { id: 4, nombre: 'Luz CFE', tipo: 'servicio', monto: 890, fechaCorte: '2025-11-08', pagado: false, dias: 13 },
+    { id: 5, nombre: 'Internet Izzi', tipo: 'servicio', monto: 599, fechaCorte: '2025-11-10', pagado: false, dias: 15 },
+    { id: 6, nombre: 'Gas LP', tipo: 'servicio', monto: 350, fechaCorte: '2025-11-12', pagado: false, dias: 17 },
+  ];
+
+  const totalPorPagar = cuentasPorPagar.reduce((sum, cuenta) => sum + cuenta.monto, 0);
+  const cuentasUrgentes = cuentasPorPagar.filter(c => c.dias <= 5).length;
+
+  const handleCrearCuenta = () => {
+    if (nuevaCuenta.nombre && nuevaCuenta.categoria && nuevaCuenta.monto && nuevaCuenta.fechaCorte) {
+      alert(`Cuenta "${nuevaCuenta.nombre}" creada exitosamente`);
+      setShowNewAccount(false);
+      setNuevaCuenta({ nombre: '', categoria: '', monto: '', fechaCorte: '', notificacion: true });
+    } else {
+      alert('Por favor completa todos los campos');
+    }
+  };
+
+  const insights = [
+    {
+      tipo: 'warning',
+      titulo: 'Pagos próximos',
+      mensaje: `Tienes ${cuentasUrgentes} pagos que vencen en los próximos 5 días`,
+      color: 'yellow'
+    },
+    {
+      tipo: 'info',
+      titulo: 'Ahorro en servicios',
+      mensaje: 'Considera cambiar de proveedor de internet, podrías ahorrar hasta $200/mes',
+      color: 'blue'
+    },
+    {
+      tipo: 'tip',
+      titulo: 'Domiciliación',
+      mensaje: 'Domicilia tus pagos para evitar cargos por mora y mejorar tu historial crediticio',
+      color: 'green'
+    }
+  ];
+
+  return (
+    <div className="flex h-screen bg-gray-50">
+      {/* Sidebar */}
+      <div className={`${sidebarOpen ? 'w-64' : 'w-0'} bg-gradient-to-b from-blue-900 to-blue-700 text-white transition-all duration-300 overflow-hidden`}>
+        <div className="p-6">
+          <div className="flex items-center justify-between mb-8">
+            <h1 className="text-2xl font-bold">CASH IA</h1>
+            <button onClick={() => setSidebarOpen(false)} className="lg:hidden">
+              <X size={24} />
+            </button>
+          </div>
+          
+          <nav className="space-y-2">
+            {menuItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.label}
+                  onClick={() => setActiveMenu(item.label)}
+                  className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${
+                    activeMenu === item.label
+                      ? 'bg-white text-blue-900 shadow-lg'
+                      : 'hover:bg-blue-800'
+                  }`}
+                >
+                  <Icon size={20} />
+                  <span className="text-sm font-medium">{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 overflow-auto">
+        {/* Header */}
+        <div className="bg-white shadow-sm border-b">
+          <div className="px-6 py-4 flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              {!sidebarOpen && (
+                <button onClick={() => setSidebarOpen(true)} className="text-gray-600">
+                  <Menu size={24} />
+                </button>
+              )}
+              <h2 className="text-2xl font-bold text-gray-800">Cuentas por Pagar</h2>
+            </div>
+            <div className="flex items-center space-x-4">
+              <button
+                onClick={() => setShowNewAccount(true)}
+                className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-semibold"
+              >
+                <Plus size={20} />
+                Nueva Cuenta
+              </button>
+              <span className="text-sm text-gray-600">Bienvenido, Usuario</span>
+              <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                U
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="p-6">
+          {/* Resumen */}
+          <div className="grid grid-cols-3 gap-6 mb-6">
+            <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-xl shadow-lg p-6 text-white">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-medium opacity-90">Total por Pagar</h3>
+                <FileText className="opacity-80" size={24} />
+              </div>
+              <p className="text-3xl font-bold">${totalPorPagar.toLocaleString()}</p>
+              <p className="text-xs mt-2 opacity-75">{cuentasPorPagar.length} cuentas pendientes</p>
+            </div>
+
+            <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-xl shadow-lg p-6 text-white">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-medium opacity-90">Pagos Urgentes</h3>
+                <AlertTriangle className="opacity-80" size={24} />
+              </div>
+              <p className="text-3xl font-bold">{cuentasUrgentes}</p>
+              <p className="text-xs mt-2 opacity-75">Vencen en 5 días o menos</p>
+            </div>
+
+            <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg p-6 text-white">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-medium opacity-90">Recordatorios</h3>
+                <Bell className="opacity-80" size={24} />
+              </div>
+              <p className="text-3xl font-bold">Activos</p>
+              <p className="text-xs mt-2 opacity-75">Notificaciones por correo y SMS</p>
+            </div>
+          </div>
+
+          {/* Modal para nueva cuenta */}
+          {showNewAccount && (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+              <div className="bg-white rounded-xl p-8 max-w-2xl w-full mx-4 max-h-screen overflow-y-auto">
+                <div className="flex justify-between items-center mb-6">
+                  <h3 className="text-2xl font-bold text-gray-800">Nueva Cuenta por Pagar</h3>
+                  <button onClick={() => setShowNewAccount(false)} className="text-gray-500 hover:text-gray-700">
+                    <X size={24} />
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Categoría *</label>
+                    <div className="grid grid-cols-3 gap-3">
+                      {categoriasServicios.map((cat) => {
+                        const Icon = cat.icon;
+                        return (
+                          <button
+                            key={cat.name}
+                            onClick={() => setNuevaCuenta({ ...nuevaCuenta, categoria: cat.name })}
+                            className={`p-4 rounded-lg border-2 transition-all ${
+                              nuevaCuenta.categoria === cat.name
+                                ? 'border-blue-500 bg-blue-50'
+                                : 'border-gray-200 hover:border-blue-300'
+                            }`}
+                          >
+                            <Icon className={`mx-auto mb-1 ${cat.color}`} size={24} />
+                            <p className="text-xs font-semibold text-gray-800">{cat.name}</p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Nombre de la Cuenta *</label>
+                    <input
+                      type="text"
+                      value={nuevaCuenta.nombre}
+                      onChange={(e) => setNuevaCuenta({ ...nuevaCuenta, nombre: e.target.value })}
+                      placeholder="Ej: CFE Casa, Tarjeta Banamex"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Monto *</label>
+                      <input
+                        type="number"
+                        value={nuevaCuenta.monto}
+                        onChange={(e) => setNuevaCuenta({ ...nuevaCuenta, monto: e.target.value })}
+                        placeholder="0.00"
+                        step="0.01"
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Fecha de Corte *</label>
+                      <input
+                        type="date"
+                        value={nuevaCuenta.fechaCorte}
+                        onChange={(e) => setNuevaCuenta({ ...nuevaCuenta, fechaCorte: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 p-4 bg-blue-50 rounded-lg">
+                    <input
+                      type="checkbox"
+                      checked={nuevaCuenta.notificacion}
+                      onChange={(e) => setNuevaCuenta({ ...nuevaCuenta, notificacion: e.target.checked })}
+                      className="w-5 h-5"
+                    />
+                    <div>
+                      <p className="text-sm font-semibold text-gray-800">Activar recordatorios</p>
+                      <p className="text-xs text-gray-600">Recibirás notificaciones por correo y SMS</p>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3 pt-4">
+                    <button
+                      onClick={handleCrearCuenta}
+                      className="flex-1 bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700"
+                    >
+                      Crear Cuenta
+                    </button>
+                    <button
+                      onClick={() => setShowNewAccount(false)}
+                      className="px-6 bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Lista de cuentas por pagar */}
+          <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <h3 className="text-lg font-bold text-gray-800 mb-4">Cuentas Pendientes</h3>
+            <div className="space-y-3">
+              {cuentasPorPagar.map((cuenta) => (
+                <div
+                  key={cuenta.id}
+                  className={`p-4 rounded-lg border-l-4 ${
+                    cuenta.dias <= 5
+                      ? 'border-red-500 bg-red-50'
+                      : 'border-blue-500 bg-blue-50'
+                  } hover:shadow-md transition-all`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <CreditCard size={20} className={cuenta.dias <= 5 ? 'text-red-600' : 'text-blue-600'} />
+                        <h4 className="font-bold text-gray-800">{cuenta.nombre}</h4>
+                        {cuenta.dias <= 5 && (
+                          <span className="bg-red-600 text-white text-xs px-2 py-1 rounded-full font-semibold">
+                            ¡URGENTE!
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-4 text-sm text-gray-600">
+                        <span className="flex items-center">
+                          <Calendar size={14} className="mr-1" />
+                          Vence: {new Date(cuenta.fechaCorte).toLocaleDateString('es-MX')}
+                        </span>
+                        <span className="bg-white px-3 py-1 rounded-full font-semibold">
+                          {cuenta.dias} días restantes
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <p className="text-2xl font-bold text-red-600">
+                        ${cuenta.monto.toLocaleString()}
+                      </p>
+                      <button className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold">
+                        Pagar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Insights y recomendaciones */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center">
+              <Lightbulb className="mr-2 text-yellow-600" size={24} />
+              Insights y Recomendaciones Semanales
+            </h3>
+            <div className="space-y-3">
+              {insights.map((insight, index) => (
+                <div
+                  key={index}
+                  className={`p-4 rounded-lg border-l-4 ${
+                    insight.color === 'yellow' ? 'border-yellow-500 bg-yellow-50' :
+                    insight.color === 'blue' ? 'border-blue-500 bg-blue-50' :
+                    'border-green-500 bg-green-50'
+                  }`}
+                >
+                  <h4 className="font-bold text-gray-800 mb-1">{insight.titulo}</h4>
+                  <p className="text-sm text-gray-600">{insight.mensaje}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CuentasPorPagar;
